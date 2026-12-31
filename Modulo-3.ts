@@ -661,9 +661,13 @@ class GarajeBilleteraService {
     );
   }
 
-  // API 29: GET /api/v1/jugadores/:id/robots/alineacion
-  consultarAlineacion(id: string) {
-    return ejecutarConAspecto(`API 29 GET /api/v1/jugadores/${id}/robots/alineacion`, 200, { id }, async () => {
+// API 29: GET /api/v1/jugadores/:id/robots/alineacion
+consultarAlineacion(id: string) {
+  return ejecutarConAspecto(
+    `API 29 GET /api/v1/jugadores/${id}/robots/alineacion`,
+    200,
+    { id },
+    async () => {
       const [jugadorRes, robotsRes, piezasRes] = await Promise.allSettled([
         this.obtenerJugadorORechazar(id),
         this.robotsRepo.buscarTodos((r) => r.jugador_id === id),
@@ -677,7 +681,9 @@ class GarajeBilleteraService {
 
       const alineacion = robots.map((r) => {
         const chasis = piezasMap.get(r.chasis_pieza_id)!;
-        const armas = r.armas_ids.map((aId) => piezasMap.get(aId)).filter((p): p is Pieza => Boolean(p));
+        const armas = r.armas_ids
+          .map((aId) => piezasMap.get(aId))
+          .filter((p): p is Pieza => Boolean(p));
         const escudo = r.escudo_id ? piezasMap.get(r.escudo_id) ?? null : null;
         const stats = calcularStatsRobot(chasis, armas, escudo);
 
@@ -692,37 +698,47 @@ class GarajeBilleteraService {
             pieza_instancia_id: chasis._id,
             sku: chasis.sku,
             nombre_item: chasis.nombre_item,
+            tipo: chasis.tipo,
+            fuerza_bono: chasis.fuerza_bono,
+            defensa_bono: chasis.defensa_bono,
             precio_lista: chasis.precio_lista,
-            hp_actual: chasis.hp_actual,
             imagen_url: chasis.imagen_url,
+            hp_actual: chasis.hp_actual,
+            hp_max: chasis.hp_max,
           },
           armas: armas.map((a) => ({
             pieza_instancia_id: a._id,
             sku: a.sku,
             nombre_item: a.nombre_item,
-            precio_lista: a.precio_lista,
+            tipo: a.tipo,
             fuerza_bono: a.fuerza_bono,
-            hp_actual: a.hp_actual,
+            defensa_bono: a.defensa_bono,
+            precio_lista: a.precio_lista,
             imagen_url: a.imagen_url,
+            hp_actual: a.hp_actual,
+            hp_max: a.hp_max,
           })),
           escudo: escudo
             ? {
                 pieza_instancia_id: escudo._id,
                 sku: escudo.sku,
                 nombre_item: escudo.nombre_item,
-                precio_lista: escudo.precio_lista,
+                tipo: escudo.tipo,
+                fuerza_bono: escudo.fuerza_bono,
                 defensa_bono: escudo.defensa_bono,
-                hp_actual: escudo.hp_actual,
+                precio_lista: escudo.precio_lista,
                 imagen_url: escudo.imagen_url,
+                hp_actual: escudo.hp_actual,
+                hp_max: escudo.hp_max,
               }
             : null,
         };
       });
 
       return { alineacion };
-    });
-  }
-
+    }
+  );
+}
   // API 30: POST /api/v1/jugadores/:id/bancarrota/reset
   rescateBancarrota(id: string) {
     return ejecutarConAspecto(
